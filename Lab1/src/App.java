@@ -67,6 +67,8 @@ public class App {
             if (opt.equals("0")) break;
             switch (opt) {
                 case "1":
+                    // 先在终端打印所有边，再保存为 HTML
+                    showDirectedGraph(graph);
                     showDirectedGraphAndSave(graph);
                     break;
                 case "2":
@@ -429,3 +431,4 @@ public class App {
         }
     }
 }
+//C4
