@@ -1,0 +1,8 @@
+digraph G {
+  rankdir=LR;
+  "a" -> "a" [label="1"];
+  "a" -> "b" [label="2"];
+  "b" -> "a" [label="2"];
+  "b" -> "c" [label="2"];
+  "c" -> "b" [label="2"];
+}

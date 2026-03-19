@@ -1,0 +1,140 @@
+Lab1 基于大模型的编程（核心内容提取）
+一、实验目标
+
+熟悉面向对象的编程；
+掌握利用大模型辅助编程的方式；
+实现同大模型的 “结对编程”。
+
+二、开发任务
+开发一个程序，实现从文本文件中读取数据并根据要求生成图结构，输出该图结构，并在其上进行一系列计算操作，实时展示各操作的结果。
+
+程序运行方式：命令行方式或图形化用户界面（GUI）方式均可，需覆盖所有功能需求；
+开发语言：选择支持面向对象的编程语言，推荐 Java 或 C++；
+辅助大模型：自由选择，推荐 DeepSeek、KiMi 等。
+
+三、输入要求（文本文件）
+
+输入为包含英文书写文本数据的文本文件，文本分为多行；
+程序默认将换行 / 回车符当作空格处理；
+文本中的任何标点符号，均当作空格处理；
+文本中的非字母（A-Z 和 a-z 之外）字符应被忽略。示例：To @ explore strange new worlds,To seek out new life and new civilizations?等价于：to explore strange new worlds to seek out new life and new civilizations
+
+四、核心功能需求
+功能需求 1：读入文本并生成有向图
+
+程序需支持用户选择 / 输入文本文件的位置和文件名，也可通过启动参数提供文件路径和文件名；
+读入文本数据后转化为有向图，规则如下：
+有向图的节点为文本中包含的某个单词（不区分大小写）；
+两个节点 A、B 之间存在有向边 A→B，意味着文本中至少有一处位置 A 和 B 相邻出现（A 和 B 之间有且仅有 1 或多个空格）；
+A→B 的权重 w = 文本中 A 和 B 相邻出现的次数（w≥1）。小例子：输入文本文件：To explore strange new worlds,To seek out new life and new civilizations生成的有向图节点关联：to → explore、seekexplore → strangestrange → newseek → outout → newnew → life、civilizations、worldslife → and
+
+
+
+功能需求 2：展示有向图
+
+基础要求：通过自定义格式在 CLI（命令行界面）上展示，要求格式清晰、易于理解；
+可选功能：将生成的有向图以图形文件形式保存到磁盘，可调用外部绘图库或绘图工具 API 自动生成，禁止手工绘图。
+
+功能需求 3：查询桥接词 (bridge words)
+
+功能定义：用户输入任意两个英文单词 word1、word2，程序从图中查询其桥接词；桥接词 word3：图中同时存在边 word1→word3 和 word3→word2；
+输出规则：
+若 word1 或 word2 不在图中，输出：No word1 or word2 in the graph!
+若不存在桥接词，输出：No bridge words from word1 to word2!
+若存在一个或多个桥接词，输出：The bridge words from word1 to word2 are: xxx, xxx, and xxx.示例：| word1 | word2 | 输出 ||-------|-------|------|| seek | to | No bridge words from "seek" to "to"! || to | explore | No bridge words from "to" to "explore"! || explore | new | The bridge words from "explore" to "new" is: "strange" || new | and | The bridge words from "new" to "and" is: "life" || exciting | - | No "exciting" in the graph! || exciting | synergies | No "exciting" and "synergies" in the graph! |
+
+
+
+功能需求 4：根据 bridge word 生成新文本
+
+功能逻辑：用户输入一行新文本，程序根据已生成的有向图，计算新文本中两两相邻单词的桥接词，并将桥接词插入两个单词之间后输出；
+插入规则：
+若两个单词无桥接词，保持不变，不插入任何单词；
+若两个单词之间存在多个桥接词，随机从中选择一个插入。示例：用户输入：Seek to explore new and exciting synergies输出结果：Seek to explore strange new life and exciting synergies
+
+
+
+功能需求 5：计算两个单词之间的最短路径
+
+功能定义：用户输入两个单词，程序计算二者在图中的最短路径（路径上所有边权值之和最小）；
+输出要求：
+以突出方式将路径标注在原图并展示在屏幕，同时展示路径的长度（所有边权值之和）；
+若有多条最短路径，仅展示一条即可；
+若输入的两个单词 “不可达”，给出相应提示。示例：输入 to 和 and，最短路径为：to→explore→strange→new→life→and（另一条可选路径：to→seek→out→new→life→and）；
+
+
+可选功能：
+计算并展示所有的最短路径，以不同突出方式呈现；
+若用户仅输入一个单词，计算该单词到图中其他任一单词的最短路径并逐项展示。
+
+
+
+功能需求 6：计算 PageRank
+
+算法原理：PageRank（PR）算法用于计算图中节点的重要度，一个节点的重要性取决于指向它的其他节点的重要性，被越多高质量节点引用的节点，PR 值越高；
+计算公式：PR(u)=N1−d​+d∑v∈Bu​​L(v)PR(v)​
+PR(u)：节点 u 的 PR 值；
+N：图的节点数量；
+Bu​：所有指向 u 的节点集合；
+d：阻尼因子（取值范围 [0,1]），用于避免随机游走陷入死胡同，实验时自行调试取值并说明理由；
+特殊处理：出度为 0 的节点需要将 PR 值均分给其他节点。示例：d 取 0.85 时，new 的 PR 值约为 0.24；
+
+
+可选功能：为重要的单词分配更高的初始 PR 值（如基于 TF-IDF），提升关键词排序的准确性，改进方法不限，合理即可。
+
+功能需求 7：随机游走
+
+功能逻辑：程序随机从图中选择一个节点作为起点，沿出边进行随机遍历，记录经过的所有节点和边；
+终止条件：出现第一条重复的边为止，或进入某个无出边的节点为止，用户也可随时停止遍历；
+输出要求：将遍历的节点输出为文本，并以文件形式写入磁盘。示例：
+
+
+to seek out new life and new worlds to explore strange new civilizations
+to explore strange new worlds to explore
+
+五、实验要求
+代码提交要求
+
+提交指定格式的源码文件（推荐.java 文件），文件中至少包含以下函数，函数specification（参数列表 / 类型、返回值类型、函数名）禁止修改（除特殊例外）：
+main (…)：主程序入口，接收用户输入文件，生成图，并允许用户选择后续各项功能；
+void showDirectedGraph (type G, …)：展示有向图；
+String queryBridgeWords (String word1, String word2)：查询桥接词；
+String generateNewText (String inputText)：根据 bridge word 生成新文本；
+String calcShortestPath (String word1, String word2)：计算两个单词之间的最短路径；
+Double calPageRank (String word)：计算单词的 PR 值（本次实验 d 统一设定为 0.85）；
+String randomWalk ()：随机游走。
+
+
+如有有向图的定义等附属文件，需与主文件一起提交；
+函数例外规则：
+showDirectedGraph (type G,…) 的输入参数 G 的类型 type 由开发者自行定义，可根据需要增加其他参数；
+main (String [] args) 的输入参数个数与具体含义由开发者自行定义。
+
+
+
+代码开发要求
+
+除 main () 之外，上述其他函数应尽可能保持与用户输入 / 系统输出的独立性，所有输入输出均应在 main 函数中完成；若采用 GUI，则在 GUI 框架中完成；
+可根据需要增加其他辅助函数，需在实验报告中列明各辅助函数的作用；
+禁止使用任何第三方外部算法库完成上述功能。
+
+六、实验考核
+测试语料文件
+实验提供 2 个规模不同的语料文件，实验及评判均基于此文件开展：
+
+Easy Test.txt（小规模文件）；
+Cursed Be The Treasure.txt（大规模文件）。
+
+测试验证方向
+
+依据 Easy Test.txt 测试功能需求 2：展示有向图的正确性；
+分别依据两个文件测试桥接词、生成新文本、最短路径、PR 计算（d 取值 0.85）、随机游走等功能的正确性。
+
+评判标准
+
+结果的正确性；
+程序的健壮性；
+算法执行时间；
+代码质量；
+实验报告：遵循模板撰写，格式规范美观；
+附加分：对可选需求的支持程度。
